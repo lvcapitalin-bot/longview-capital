@@ -94,6 +94,8 @@ export default function RootLayout({
         image: "https://www.lvcapital.in/images/og-image.jpg",
         description:
           "Independent fundamental stock research and wealth advisory firm based in Bodakdev, Ahmedabad, Gujarat, India. Founded by Sunny Nenwani and Harsh Nenwani. Focus on fundamental analysis, balance sheet scrutiny, and 3-5+ year compounding.",
+        disambiguatingDescription:
+          "Independent fundamental equity research firm in Bodakdev, Ahmedabad founded by Sunny Nenwani and Harsh Nenwani (First Floor, Akash Towers, 5., Judges Bungalow Rd, Bodakdev). Longview Capital operates independently from lvcapital.in and is not affiliated with Long View Financial Services Private Limited or any legacy NBFC on Ashram Road.",
         telephone: "+91-7984721288",
         email: "lvcapital.in@gmail.com",
         priceRange: "₹₹₹",

@@ -120,6 +120,19 @@ export default function CompliancePage() {
           </div>
         </section>
 
+        {/* 2B. Corporate Entity & Disambiguation Notice */}
+        <section className="bg-white rounded-2xl border border-gold-border/80 p-6 sm:p-8 shadow-subtle space-y-3">
+          <div className="flex items-center gap-3">
+            <Building className="w-5 h-5 text-gold shrink-0" />
+            <h3 className="text-base font-serif font-bold text-navy">
+              Independent Corporate Identity & Disambiguation Notice
+            </h3>
+          </div>
+          <p className="text-xs sm:text-sm text-warmgrey leading-relaxed">
+            Longview Capital is an independent fundamental equity research firm founded by Sunny Nenwani and Harsh Nenwani, operating exclusively from <strong>First Floor, Akash Towers, 5., Judges Bungalow Rd, Bodakdev, Ahmedabad – 380054 (www.lvcapital.in)</strong>. Longview Capital has no legal affiliation, shared management, common ownership, or corporate connection with any legacy non-banking financial companies (NBFCs), including Long View Financial Services Private Limited (incorporated in 1995 on Ashram Road), or any other financial entity bearing a similar name.
+          </p>
+        </section>
+
         {/* 3. Grievance Redressal Mechanism & SCORES */}
         <section id="grievance" className="bg-white rounded-2xl border border-gold-border p-8 shadow-card space-y-6">
           <div className="flex items-center gap-3">
