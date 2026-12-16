@@ -12,7 +12,6 @@
   const { downloadCsv, formatCr, formatRent, sqftToVaar } = global.AppUtils;
 
   const STORAGE_LIST_KEY = 'realtor_shortlist_v1';
-  const STORAGE_THEME_KEY = 'realtor_theme_v2';
   const ADVISOR_WA_KEY = 'longview_advisor_whatsapp';
 
   const LOCATION_VIEW_CENTERS = {
@@ -26,23 +25,6 @@
     Koba: { center: [72.651, 23.152], zoom: 14.6 },
     'GIFT City': { center: [72.685, 23.1605], zoom: 14.5 },
   };
-
-  const GUIDE_SLIDES = [
-    {
-      title: 'Longview Capital · Curated Portfolio Showcase',
-      body: `<div style="margin-bottom:12px;background:#fff;border-radius:10px;padding:8px;text-align:center;"><img src="./assets/longview-banner.png" alt="Longview Capital" style="max-width:240px;height:auto;" /></div>
-             <p>Explore curated properties presented by <strong>Longview Capital</strong> across <strong>Gandhinagar</strong>, <strong>Ahmedabad</strong>, and <strong>Dholera SIR</strong> on a full-color 3D &amp; Satellite map.</p>
-             <p>Currently showcasing <strong>Vinayak Saral Courtyard</strong>, <strong>The Palace</strong>, <strong>Splendora 1</strong>, <strong>Tremont Terra</strong>, <strong>Aristo Aatmantan</strong> &amp; <strong>Dholera Land Parcels</strong>.</p>`,
-    },
-    {
-      title: 'Visual Galleries, Floor Plans & Explanatory Videos',
-      body: `<p>Click any property pin or 3D tower to browse full-screen <strong>Photo Galleries &amp; Floor Plans</strong>, inspect exact <strong>Pricing &amp; RERA Carpet Areas</strong>, and play the <strong>Explanatory Walkthrough Video</strong>.</p>`,
-    },
-    {
-      title: 'Filter by Your Exact Requirements',
-      body: `<p>Filter by <strong>BHK</strong>, <strong>Smallest Bedroom Area</strong> (in Vaar or Sq ft), <strong>Super Area</strong>, <strong>Budget</strong>, <strong>Max ₹/sq ft</strong>, <strong>Possession Timeline</strong>, and <strong>Nearby Metro / Landmarks</strong>.</p>`,
-    },
-  ];
 
   class ClientFlatFinderApp {
     constructor() {
@@ -60,9 +42,6 @@
       this.bareMode = false;
       this.mobileView = 'map';
       this.lightboxCustomUrl = null;
-      this.guideSlide = 0;
-      this.tourActive = false;
-      this.tourTimer = null;
       this.latestEval = null;
 
       this._initTheme();
@@ -94,9 +73,6 @@
         searchInput: document.getElementById('searchInput'),
         searchClearBtn: document.getElementById('searchClearBtn'),
         locationFilterPills: document.getElementById('locationFilterPills'),
-        activeLocLabel: document.getElementById('activeLocLabel'),
-        modeBuy: document.getElementById('modeBuy'),
-        modeRent: document.getElementById('modeRent'),
         btnFitAll: document.getElementById('btnFitAll'),
         associationPills: document.getElementById('associationPills'),
         typeGrid: document.getElementById('typeGrid'),
@@ -129,9 +105,11 @@
         activeFilterSummary: document.getElementById('activeFilterSummary'),
         btnResetFilters: document.getElementById('btnResetFilters'),
         myListCountLabel: document.getElementById('myListCountLabel'),
-        chkMyListOnly: document.getElementById('chkMyListOnly'),
-        btnShareList: document.getElementById('btnShareList'),
+        shortlistEmptyHint: document.getElementById('shortlistEmptyHint'),
+        shortlistActiveBar: document.getElementById('shortlistActiveBar'),
+        btnToggleShortlistFilter: document.getElementById('btnToggleShortlistFilter'),
         btnWhatsappShortlist: document.getElementById('btnWhatsappShortlist'),
+        btnClearShortlist: document.getElementById('btnClearShortlist'),
         btnToggleMoreFilters: document.getElementById('btnToggleMoreFilters'),
         moreFiltersDrawer: document.getElementById('moreFiltersDrawer'),
         moreFiltersArrow: document.getElementById('moreFiltersArrow'),
@@ -141,23 +119,16 @@
         mobBtnDetail: document.getElementById('mobBtnDetail'),
         btnZoomToResults: document.getElementById('btnZoomToResults'),
         matchingCount: document.getElementById('matchingCount'),
-        matchingBreakdown: document.getElementById('matchingBreakdown'),
         sortSelect: document.getElementById('sortSelect'),
         resultsContainer: document.getElementById('resultsContainer'),
-        btnCsvFiltered: document.getElementById('btnCsvFiltered'),
-        btnCsvUnits: document.getElementById('btnCsvUnits'),
         rightPanel: document.getElementById('rightPanel'),
         researchLogView: document.getElementById('researchLogView'),
         researchLogFeed: document.getElementById('researchLogFeed'),
         societyDetailView: document.getElementById('societyDetailView'),
         btnCloseRightLog: document.getElementById('btnCloseRightLog'),
         mapControls: document.getElementById('mapControls'),
-        btnGuide: document.getElementById('btnGuide'),
-        btnTour: document.getElementById('btnTour'),
         btnCompareTop: document.getElementById('btnCompareTop'),
         btnSatellite: document.getElementById('btnSatellite'),
-        btnTheme: document.getElementById('btnTheme'),
-        themeIcon: document.getElementById('themeIcon'),
         btnResearchLog: document.getElementById('btnResearchLog'),
         btnHidePanels: document.getElementById('btnHidePanels'),
         btnMapStyle: document.getElementById('btnMapStyle'),
@@ -172,12 +143,6 @@
         btnZoomIn: document.getElementById('btnZoomIn'),
         btnZoomOut: document.getElementById('btnZoomOut'),
         statusSummaryText: document.getElementById('statusSummaryText'),
-        guideModal: document.getElementById('guideModal'),
-        guideDots: document.getElementById('guideDots'),
-        guideBody: document.getElementById('guideBody'),
-        btnCloseGuide: document.getElementById('btnCloseGuide'),
-        btnGuidePrev: document.getElementById('btnGuidePrev'),
-        btnGuideNext: document.getElementById('btnGuideNext'),
         compareModal: document.getElementById('compareModal'),
         compareBody: document.getElementById('compareBody'),
         btnCloseCompare: document.getElementById('btnCloseCompare'),
@@ -192,8 +157,7 @@
     }
 
     _initTheme() {
-      const saved = localStorage.getItem(STORAGE_THEME_KEY) || 'light';
-      document.documentElement.setAttribute('data-theme', saved);
+      document.documentElement.setAttribute('data-theme', 'light');
     }
 
     _loadMyList() {
@@ -231,16 +195,7 @@
         onSelectSociety: (id) => this.selectSociety(id, true),
         onStyleSynced: (mode) => this._syncMapStyleActive(mode),
       });
-
-      const theme = document.documentElement.getAttribute('data-theme');
-      if (theme === 'dark') {
-        this.mapCtrl.setStyleMode('dark');
-        this.dom.themeIcon.textContent = '☀';
-        this._syncMapStyleActive('dark');
-      } else {
-        this.dom.themeIcon.textContent = '☾';
-        this._syncMapStyleActive('streets');
-      }
+      this._syncMapStyleActive('streets');
     }
 
     _bindEvents() {
@@ -264,9 +219,7 @@
         }
       });
 
-      this.dom.modeBuy.addEventListener('click', () => this._setMode('buy'));
-      this.dom.modeRent.addEventListener('click', () => this._setMode('rent'));
-      this.dom.btnFitAll.addEventListener('click', () => this.mapCtrl.fitToProperties(this.properties));
+      this.dom.btnFitAll?.addEventListener('click', () => this.mapCtrl.fitToProperties(this.properties));
 
       this.dom.associationPills.querySelectorAll('[data-assoc]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -391,12 +344,18 @@
 
       this.dom.btnResetFilters.addEventListener('click', () => this.resetFilters());
 
-      this.dom.chkMyListOnly.addEventListener('change', (e) => {
-        this.state.myListOnly = e.target.checked;
+      this.dom.btnToggleShortlistFilter?.addEventListener('click', () => {
+        this.state.myListOnly = !this.state.myListOnly;
         this._updateAll();
       });
-      this.dom.btnShareList.addEventListener('click', () => this._shareList());
       this.dom.btnWhatsappShortlist?.addEventListener('click', () => this._sendShortlistWhatsapp());
+      this.dom.btnClearShortlist?.addEventListener('click', () => {
+        this.myList.clear();
+        this.state.myListOnly = false;
+        this._saveMyList();
+        this._updateAll();
+        this._showToast('Shortlist cleared.');
+      });
       this.dom.btnToggleMoreFilters?.addEventListener('click', () => {
         const isHidden = this.dom.moreFiltersDrawer?.classList.toggle('hidden');
         if (this.dom.moreFiltersArrow) this.dom.moreFiltersArrow.textContent = isHidden ? '▾' : '▴';
@@ -419,11 +378,8 @@
         this._updateAll();
       });
 
-      this.dom.btnGuide.addEventListener('click', () => this._openGuide(0));
-      this.dom.btnTour.addEventListener('click', () => this._toggleTour());
       this.dom.btnCompareTop?.addEventListener('click', () => this._openCompareModal());
       this.dom.btnSatellite.addEventListener('click', () => this._toggleSatellite());
-      this.dom.btnTheme.addEventListener('click', () => this._toggleTheme());
       this.dom.btnResearchLog.addEventListener('click', () => this._openPortfolioFeed());
       this.dom.btnHidePanels.addEventListener('click', () => this._toggleBareMode());
       this.dom.btnCloseRightLog.addEventListener('click', () => this._setRightPanelOpen(false));
@@ -442,15 +398,6 @@
           const style = btn.dataset.style;
           this._syncMapStyleActive(style);
           this.mapCtrl.setStyleMode(style);
-          if (style === 'streets') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            localStorage.setItem(STORAGE_THEME_KEY, 'light');
-            this.dom.themeIcon.textContent = '☾';
-          } else if (style === 'dark' || style === 'night') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            localStorage.setItem(STORAGE_THEME_KEY, 'dark');
-            this.dom.themeIcon.textContent = '☀';
-          }
         });
       });
 
@@ -478,19 +425,6 @@
       this.dom.btnZoomIn.addEventListener('click', () => this.mapCtrl.zoomIn());
       this.dom.btnZoomOut.addEventListener('click', () => this.mapCtrl.zoomOut());
 
-      this.dom.btnCloseGuide.addEventListener('click', () => this.dom.guideModal.classList.add('hidden'));
-      this.dom.btnGuidePrev.addEventListener('click', () =>
-        this._openGuide(Math.max(0, this.guideSlide - 1))
-      );
-      this.dom.btnGuideNext.addEventListener('click', () => {
-        if (this.guideSlide >= GUIDE_SLIDES.length - 1) {
-          this.dom.guideModal.classList.add('hidden');
-        } else {
-          this._openGuide(this.guideSlide + 1);
-        }
-      });
-
-      // Lightbox controls
       this.dom.btnCloseLightbox.addEventListener('click', () =>
         this.dom.lightboxModal.classList.add('hidden')
       );
@@ -516,8 +450,6 @@
           this.dom.lightboxModal.classList.add('hidden');
         } else if (!this.dom.compareModal?.classList.contains('hidden')) {
           this.dom.compareModal.classList.add('hidden');
-        } else if (!this.dom.guideModal?.classList.contains('hidden')) {
-          this.dom.guideModal.classList.add('hidden');
         }
       });
     }
@@ -564,45 +496,10 @@
       this._renderSelectedDetail();
     }
 
-    _setMode(mode) {
-      if (this.state.mode === mode) return;
-      this.state.mode = mode;
-      this.dom.modeBuy.classList.toggle('active', mode === 'buy');
-      this.dom.modeRent.classList.toggle('active', mode === 'rent');
-
-      if (mode === 'rent') {
-        this.dom.budgetLabel.textContent = 'MONTHLY RENT';
-        this.dom.budgetMin.min = 0;
-        this.dom.budgetMin.max = 300;
-        this.dom.budgetMin.step = 5;
-        this.dom.budgetMax.min = 0;
-        this.dom.budgetMax.max = 300;
-        this.dom.budgetMax.step = 5;
-        this.state.budgetMin = 0;
-        this.state.budgetMax = 300;
-      } else {
-        this.dom.budgetLabel.textContent = 'BUDGET';
-        this.dom.budgetMin.min = 0;
-        this.dom.budgetMin.max = 20;
-        this.dom.budgetMin.step = 0.25;
-        this.dom.budgetMax.min = 0;
-        this.dom.budgetMax.max = 20;
-        this.dom.budgetMax.step = 0.25;
-        this.state.budgetMin = 0;
-        this.state.budgetMax = 20;
-      }
-      this.dom.budgetMin.value = this.state.budgetMin;
-      this.dom.budgetMax.value = this.state.budgetMax;
-      this._syncSlidersUI();
-      this._updateAll();
-    }
-
     resetFilters() {
       this.state = createDefaultState();
       this.dom.searchInput.value = '';
       this.dom.searchClearBtn.textContent = '/';
-      this.dom.modeBuy.classList.add('active');
-      this.dom.modeRent.classList.remove('active');
       this.dom.sizeMin.value = 0;
       this.dom.sizeMax.value = 8000;
       this.dom.rateMaxSlider.value = 16000;
@@ -615,7 +512,6 @@
       this.dom.budgetMax.step = 0.25;
       this.dom.budgetMin.value = 0;
       this.dom.budgetMax.value = 20;
-      this.dom.chkMyListOnly.checked = false;
 
       this._syncFilterButtons();
       this._syncBedroomControls();
@@ -700,7 +596,7 @@
         this.state.sizeMin > 0 ||
         this.state.sizeMax < 8000 ||
         this.state.budgetMin > 0 ||
-        this.state.budgetMax < (this.state.mode === 'rent' ? 300 : 20) ||
+        this.state.budgetMax < 20 ||
         this.state.maxRatePpsf < 16000 ||
         this.state.possession !== 'any' ||
         this.state.amenities.size > 0 ||
@@ -755,19 +651,13 @@
             ? `${sMin.toLocaleString('en-IN')}+ sq ft`
             : `${sMin.toLocaleString('en-IN')} – ${sMax.toLocaleString('en-IN')} sq ft`;
 
-      const maxCap = this.state.mode === 'rent' ? 300 : 20;
+      const maxCap = 20;
       const bMin = this.state.budgetMin;
       const bMax = this.state.budgetMax;
       this.dom.budgetRangeFill.style.left = `${(bMin / maxCap) * 100}%`;
       this.dom.budgetRangeFill.style.width = `${((bMax - bMin) / maxCap) * 100}%`;
-
-      if (this.state.mode === 'rent') {
-        this.dom.budgetReadout.textContent =
-          bMin === 0 && bMax === 300 ? 'Any rent' : `₹${bMin}k – ₹${bMax}k /mo`;
-      } else {
-        this.dom.budgetReadout.textContent =
-          bMin === 0 && bMax === 20 ? 'Any price' : `₹${bMin} – ₹${bMax} Cr`;
-      }
+      this.dom.budgetReadout.textContent =
+        bMin === 0 && bMax === 20 ? 'Any price' : `₹${bMin} – ₹${bMax} Cr`;
 
       this.dom.rateReadout.textContent =
         this.state.maxRatePpsf >= 16000
@@ -840,18 +730,33 @@
     }
 
     _updateAll(skipMap = false) {
+      if (this.myList.size === 0 && this.state.myListOnly) {
+        this.state.myListOnly = false;
+      }
+
       this._syncFilterButtons();
       this._syncBedroomControls();
       this._syncSlidersUI();
 
       this.latestEval = evaluateSocieties(this.properties, this.state, this.myList);
-      const { matching, counts, activeCount } = this.latestEval;
+      const { matching, counts } = this.latestEval;
 
-      this.dom.myListCountLabel.textContent =
-        this.myList.size === 0 ? 'empty' : `${this.myList.size} saved`;
+      const savedCount = this.myList.size;
+      if (this.dom.myListCountLabel) {
+        this.dom.myListCountLabel.textContent = savedCount === 0 ? '0 saved' : `${savedCount} saved`;
+      }
+      this.dom.shortlistEmptyHint?.classList.toggle('hidden', savedCount > 0);
+      this.dom.shortlistActiveBar?.classList.toggle('hidden', savedCount === 0);
+      if (this.dom.btnToggleShortlistFilter) {
+        this.dom.btnToggleShortlistFilter.classList.toggle('active', this.state.myListOnly);
+        this.dom.btnToggleShortlistFilter.textContent = this.state.myListOnly
+          ? `★ Showing Saved (${savedCount})`
+          : `★ Saved only (${savedCount})`;
+      }
 
-      this.dom.matchingCount.textContent = counts.total.toLocaleString('en-IN');
-      this.dom.matchingBreakdown.textContent = `${activeCount} available in portfolio`;
+      if (this.dom.matchingCount) {
+        this.dom.matchingCount.textContent = `(${counts.total.toLocaleString('en-IN')})`;
+      }
 
       this._renderResults(matching);
 
@@ -872,11 +777,8 @@
 
       this.dom.resultsContainer.innerHTML = matching
         .map((soc) => {
-          const priceText =
-            this.state.mode === 'rent'
-              ? formatRent(soc.displayRentK, soc.displayRentEstimated)
-              : formatCr(soc.displayPriceCr);
-          const starPrefix = this.myList.has(soc.id) ? '★ ' : '';
+          const priceText = formatCr(soc.displayPriceCr);
+          const isSaved = this.myList.has(soc.id);
           const isSelected = soc.id === this.selectedSocietyId;
           const assocTag =
             soc.type === 'plot'
@@ -900,17 +802,30 @@
           return `
             <div class="result-row ${isSelected ? 'selected' : ''}" data-socid="${soc.id}">
               <div class="result-main">
-                <div class="result-name">${starPrefix}${soc.name}</div>
+                <div class="result-name">${soc.name}</div>
                 <div class="result-sub">${soc.locality} · ${assocTag} · ${rateMeta}</div>
                 ${criteriaLine}
               </div>
               <div class="result-right">
                 <div class="result-price">${priceText}</div>
-                <div class="result-score">${(soc.photos || []).length} photos</div>
+                <button type="button" class="result-save-btn ${isSaved ? 'saved' : ''}" data-save-soc="${soc.id}" title="${isSaved ? 'Remove from shortlist' : 'Save to shortlist'}">
+                  ${isSaved ? '★ Saved' : '☆ Save'}
+                </button>
               </div>
             </div>`;
         })
         .join('');
+
+      this.dom.resultsContainer.querySelectorAll('[data-save-soc]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.saveSoc;
+          if (this.myList.has(id)) this.myList.delete(id);
+          else this.myList.add(id);
+          this._saveMyList();
+          this._updateAll();
+        });
+      });
 
       this.dom.resultsContainer.querySelectorAll('[data-socid]').forEach((el) => {
         el.addEventListener('click', () => this.selectSociety(el.dataset.socid, true));
@@ -1120,17 +1035,6 @@
       );
     }
 
-    _toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem(STORAGE_THEME_KEY, next);
-      this.dom.themeIcon.textContent = next === 'light' ? '☾' : '☀';
-      const mapStyle = next === 'light' ? 'streets' : 'dark';
-      this._syncMapStyleActive(mapStyle);
-      this.mapCtrl.setStyleMode(mapStyle);
-    }
-
     _syncMapStyleActive(style) {
       this.dom.mapStylePopover.querySelectorAll('.style-choice').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.style === style);
@@ -1139,31 +1043,6 @@
         const isSat = style === 'satellite';
         this.dom.btnSatellite.classList.toggle('active', isSat);
         this.dom.btnSatellite.textContent = isSat ? '🗺 Color Map' : '🛰 Satellite';
-      }
-    }
-
-    _toggleTour() {
-      const active = this.properties.filter((p) => p.available !== false);
-      if (this.tourActive || active.length === 0) {
-        this.tourActive = false;
-        clearInterval(this.tourTimer);
-        this.tourTimer = null;
-        this.dom.btnTour.textContent = 'Tour';
-        this.dom.btnTour.classList.remove('active');
-        return;
-      }
-
-      let step = 0;
-      this.tourActive = true;
-      this.dom.btnTour.textContent = 'Stop tour';
-      this.dom.btnTour.classList.add('active');
-      this.selectSociety(active[0].id, true);
-
-      if (active.length > 1) {
-        this.tourTimer = setInterval(() => {
-          step = (step + 1) % active.length;
-          this.selectSociety(active[step].id, true);
-        }, 4500);
       }
     }
 
@@ -1181,68 +1060,133 @@
         return;
       }
 
-      let selectedList = active.filter((p) => this.compareSet.has(p.id));
-      if (selectedList.length < 2) {
-        for (const candidate of active) {
-          if (!selectedList.some((x) => x.id === candidate.id)) {
-            selectedList.push(candidate);
-          }
-          if (selectedList.length >= Math.min(3, active.length)) break;
-        }
-      }
+      const selectedList = active.filter((p) => this.compareSet.has(p.id));
 
-      const headersHtml = selectedList
-        .map((p) => {
-          const thumb = p.photos?.[0]?.url;
-          return `
-            <th>
-              <div class="cmp-head-card">
-                ${thumb ? `<img src="${thumb}" alt="${p.name}" class="cmp-thumb" />` : ''}
-                <div class="cmp-name">${p.name}</div>
-                <div class="table-sub">${p.locality}</div>
-                <button type="button" class="pill-small" data-cmp-view="${p.id}" style="margin-top:6px;">Open on Map →</button>
-              </div>
-            </th>`;
-        })
-        .join('');
-
-      const row = (label, fn) => `
-        <tr>
-          <td class="cmp-row-label">${label}</td>
-          ${selectedList.map((p) => `<td>${fn(p)}</td>`).join('')}
-        </tr>`;
-
-      const formatRange = (arr, fmt) => {
-        if (!arr.length) return '—';
-        const lo = Math.min(...arr);
-        const hi = Math.max(...arr);
-        return lo === hi ? fmt(lo) : `${fmt(lo)} – ${fmt(hi)}`;
-      };
-
-      this.dom.compareBody.innerHTML = `
-        <div class="cmp-table-wrap">
-          <table class="cmp-table">
-            <thead>
-              <tr>
-                <th>Specification</th>
-                ${headersHtml}
-              </tr>
-            </thead>
-            <tbody>
-              ${row('Price Range', (p) => `<strong>${formatRange((p.units || []).map((u) => u.priceCr), formatCr)}</strong>`)}
-              ${row('Rate / sq ft', (p) => formatRange((p.units || []).map((u) => u.pricePerSqft), (v) => `₹${Math.round(v).toLocaleString('en-IN')}`))}
-              ${row('Configurations', (p) => p.type === 'plot' ? `${p.bigha ? `${p.bigha} Bigha` : 'Land Parcel'}` : p.type === 'commercial' ? 'Commercial / Office' : [...new Set((p.units || []).map((u) => `${u.bhk} BHK`))].join(', ') || '—')}
-              ${row('Area (Sq. Yards)', (p) => formatRange((p.units || []).map((u) => Math.round((u.areaSqft || 0) / 9)), (v) => `${v.toLocaleString('en-IN')} Sq. Yd`))}
-              ${row('Area (Sq ft / SBA)', (p) => formatRange((p.units || []).map((u) => u.areaSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
-              ${row('RERA Carpet / Acreage', (p) => p.type === 'plot' ? `${p.acres} Acres` : formatRange((p.units || []).map((u) => u.carpetSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
-              ${row('Possession', (p) => p.type === 'plot' ? (p.tpScheme || 'Ready Parcel') : (p.ready ? `Ready To Move (${p.possessionYear})` : `Expected ${p.possessionYear}`))}
-              ${row('Scale', (p) => p.type === 'plot' ? `${p.bigha ? `${p.bigha} Bigha · ` : ''}${p.acres} Acres` : `${p.towers} Towers · ${p.floors} Floors · ${p.totalUnits} Units`)}
-              ${row('Nearest Transit', (p) => (p.nearest?.transit ? `${p.nearest.transit.name} (${p.nearest.transit.km.toFixed(1)} km)` : '—'))}
-              ${row('Landmarks', (p) => (p.nearest?.school ? `${p.nearest.school.name}` : p.locality))}
-            </tbody>
-          </table>
+      const pickerHtml = `
+        <div class="cmp-picker-panel">
+          <div class="cmp-picker-top">
+            <span class="section-label" style="margin:0;">SELECT PROPERTIES TO COMPARE (${selectedList.length}/4 SELECTED)</span>
+            ${selectedList.length > 0 ? `<button type="button" class="text-btn" id="btnCmpClearAll">Clear selection</button>` : ''}
+          </div>
+          <div class="cmp-picker-chips">
+            ${active
+              .map((p) => {
+                const picked = this.compareSet.has(p.id);
+                return `
+                  <button type="button" class="cmp-pick-chip ${picked ? 'selected' : ''}" data-cmp-pick="${p.id}">
+                    <span class="cmp-pick-check">${picked ? '✓' : '+'}</span>
+                    <span>${p.name}</span>
+                  </button>`;
+              })
+              .join('')}
+          </div>
         </div>
       `;
+
+      let tableOrEmptyHtml = '';
+      if (selectedList.length === 0) {
+        tableOrEmptyHtml = `
+          <div class="cmp-empty-state">
+            <div style="font-weight:600;margin-bottom:4px;">No properties selected yet</div>
+            <div class="helper-text" style="margin:0;">Pick 2 or more properties above to compare pricing, sizes, and locations side by side.</div>
+          </div>`;
+      } else if (selectedList.length === 1) {
+        tableOrEmptyHtml = `
+          <div class="cmp-empty-state">
+            <div style="font-weight:600;margin-bottom:4px;">Selected: ${selectedList[0].name}</div>
+            <div class="helper-text" style="margin:0;">Select at least <strong>1 more property</strong> above to start comparing.</div>
+          </div>`;
+      } else {
+        const headersHtml = selectedList
+          .map((p) => {
+            const thumb = p.photos?.[0]?.url;
+            return `
+              <th>
+                <div class="cmp-head-card">
+                  <button type="button" class="cmp-head-remove" data-cmp-remove="${p.id}" title="Remove from compare">×</button>
+                  ${thumb ? `<img src="${thumb}" alt="${p.name}" class="cmp-thumb" />` : ''}
+                  <div class="cmp-name">${p.name}</div>
+                  <div class="table-sub">${p.locality}</div>
+                  <button type="button" class="pill-small" data-cmp-view="${p.id}" style="margin-top:6px;">Open on Map →</button>
+                </div>
+              </th>`;
+          })
+          .join('');
+
+        const row = (label, fn) => `
+          <tr>
+            <td class="cmp-row-label">${label}</td>
+            ${selectedList.map((p) => `<td>${fn(p)}</td>`).join('')}
+          </tr>`;
+
+        const formatRange = (arr, fmt) => {
+          if (!arr.length) return '—';
+          const lo = Math.min(...arr);
+          const hi = Math.max(...arr);
+          return lo === hi ? fmt(lo) : `${fmt(lo)} – ${fmt(hi)}`;
+        };
+
+        tableOrEmptyHtml = `
+          <div class="cmp-table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Specification</th>
+                  ${headersHtml}
+                </tr>
+              </thead>
+              <tbody>
+                ${row('Price Range', (p) => `<strong>${formatRange((p.units || []).map((u) => u.priceCr), formatCr)}</strong>`)}
+                ${row('Rate / sq ft', (p) => formatRange((p.units || []).map((u) => u.pricePerSqft), (v) => `₹${Math.round(v).toLocaleString('en-IN')}`))}
+                ${row('Configurations', (p) => p.type === 'plot' ? `${p.bigha ? `${p.bigha} Bigha` : 'Land Parcel'}` : p.type === 'commercial' ? 'Commercial / Office' : [...new Set((p.units || []).map((u) => `${u.bhk} BHK`))].join(', ') || '—')}
+                ${row('Area (Sq. Yards)', (p) => formatRange((p.units || []).map((u) => Math.round((u.areaSqft || 0) / 9)), (v) => `${v.toLocaleString('en-IN')} Sq. Yd`))}
+                ${row('Area (Sq ft / SBA)', (p) => formatRange((p.units || []).map((u) => u.areaSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
+                ${row('RERA Carpet / Acreage', (p) => p.type === 'plot' ? `${p.acres} Acres` : formatRange((p.units || []).map((u) => u.carpetSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
+                ${row('Possession', (p) => p.type === 'plot' ? (p.tpScheme || 'Ready Parcel') : (p.ready ? `Ready To Move (${p.possessionYear})` : `Expected ${p.possessionYear}`))}
+                ${row('Scale', (p) => p.type === 'plot' ? `${p.bigha ? `${p.bigha} Bigha · ` : ''}${p.acres} Acres` : `${p.towers} Towers · ${p.floors} Floors · ${p.totalUnits} Units`)}
+                ${row('Nearest Transit', (p) => (p.nearest?.transit ? `${p.nearest.transit.name} (${p.nearest.transit.km.toFixed(1)} km)` : '—'))}
+                ${row('Landmarks', (p) => (p.nearest?.school ? `${p.nearest.school.name}` : p.locality))}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      this.dom.compareBody.innerHTML = `${pickerHtml}${tableOrEmptyHtml}`;
+
+      this.dom.compareBody.querySelector('#btnCmpClearAll')?.addEventListener('click', () => {
+        this.compareSet.clear();
+        this._syncCompareButton();
+        if (this.selectedSocietyId) this._renderSelectedDetail();
+        this._openCompareModal();
+      });
+
+      this.dom.compareBody.querySelectorAll('[data-cmp-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.cmpPick;
+          if (this.compareSet.has(id)) {
+            this.compareSet.delete(id);
+          } else {
+            if (this.compareSet.size >= 4) {
+              this._showToast('Compare up to 4 properties at a time.');
+              return;
+            }
+            this.compareSet.add(id);
+          }
+          this._syncCompareButton();
+          if (this.selectedSocietyId) this._renderSelectedDetail();
+          this._openCompareModal();
+        });
+      });
+
+      this.dom.compareBody.querySelectorAll('[data-cmp-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.compareSet.delete(btn.dataset.cmpRemove);
+          this._syncCompareButton();
+          if (this.selectedSocietyId) this._renderSelectedDetail();
+          this._openCompareModal();
+        });
+      });
 
       this.dom.compareBody.querySelectorAll('[data-cmp-view]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1252,31 +1196,6 @@
       });
 
       this.dom.compareModal.classList.remove('hidden');
-    }
-
-    _openGuide(slideIndex) {
-      this.guideSlide = slideIndex;
-      this.dom.guideModal.classList.remove('hidden');
-      this.dom.guideDots.innerHTML = GUIDE_SLIDES.map(
-        (_, i) => `<span class="guide-dot ${i === slideIndex ? 'active' : ''}"></span>`
-      ).join('');
-      const slide = GUIDE_SLIDES[slideIndex];
-      this.dom.guideBody.innerHTML = `<h2>${slide.title}</h2>${slide.body}`;
-      this.dom.btnGuidePrev.style.visibility = slideIndex === 0 ? 'hidden' : 'visible';
-      this.dom.btnGuideNext.textContent = slideIndex === GUIDE_SLIDES.length - 1 ? 'Done' : 'Next';
-    }
-
-    _shareList() {
-      const ids = [...this.myList];
-      const url = new URL(window.location.href);
-      if (ids.length > 0) url.searchParams.set('list', ids.join(','));
-      else url.searchParams.delete('list');
-      navigator.clipboard?.writeText(url.toString());
-      this._showToast(
-        ids.length > 0
-          ? `Copied share link for ${ids.length} shortlisted properties!`
-          : 'Copied property showcase link!'
-      );
     }
 
     _exportSocietiesCsv() {
@@ -1309,8 +1228,9 @@
     }
 
     _updateStatusBar() {
-      const active = this.properties.filter((p) => p.available !== false);
-      this.dom.statusSummaryText.textContent = `${active.length} curated properties (Homes, Land & Commercial) across Gandhinagar, Ahmedabad & Dholera`;
+      if (this.dom.statusSummaryText) {
+        this.dom.statusSummaryText.textContent = 'Interactive Property Showcase';
+      }
     }
 
     _showToast(msg) {

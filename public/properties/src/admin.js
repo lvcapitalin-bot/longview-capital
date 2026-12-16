@@ -249,14 +249,17 @@
       const headerHtml = `
         <div class="admin-header">
           <div>
-            <div class="section-label" style="margin-bottom:2px;">REALTOR INVENTORY MANAGER</div>
-            <h2 style="margin:0;font-size:19px;">Manage Your Listings (${activeCount} live / ${props.length} total)</h2>
+            <div class="section-label" style="margin-bottom:4px;">PORTFOLIO OVERVIEW</div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.01em;">Manage Listings <span class="admin-live-count">${activeCount} Live · ${props.length} Total</span></h2>
           </div>
-          <button class="icon-close" id="btnCloseAdmin">×</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="cta-btn admin-add-primary" id="btnAdminQuickNew">+ Add Property</button>
+            <button class="icon-close" id="btnCloseAdmin">×</button>
+          </div>
         </div>
         <div class="admin-tabs">
           <button class="seg-btn ${this.activeTab === 'inventory' ? 'active' : ''}" id="tabAdminInv">Inventory (${props.length})</button>
-          <button class="seg-btn ${this.activeTab === 'form' ? 'active' : ''}" id="tabAdminForm">${this.editingId ? 'Edit Property' : '+ Add Property'}</button>
+          <button class="seg-btn ${this.activeTab === 'form' ? 'active' : ''}" id="tabAdminForm">${this.editingId ? 'Edit Property' : 'Add Property Form'}</button>
           ${
             this.photoAdTarget
               ? `<button class="seg-btn ${this.activeTab === 'ad' ? 'active' : ''}" id="tabAdminAd">🖼 Photo Ad (${this.photoAdTarget.name})</button>`
@@ -294,11 +297,12 @@
             );
       const rows =
         filteredProps.length === 0
-          ? `<div class="helper-text" style="padding:18px 0;">No properties match this category yet. Click <strong>+ Add Property</strong> to add a Flat, Bungalow, Land, or Commercial listing.</div>`
+          ? `<div class="helper-text" style="padding:24px;text-align:center;">No properties match this category yet. Click <strong>+ Add Property</strong> to add a Flat, Bungalow, Land, or Commercial listing.</div>`
           : filteredProps
               .map((p) => {
                 const avail = p.available !== false;
                 const typeBadge = typeLabelMap[p.type] || 'Flat';
+                const thumbUrl = p.photos?.[0]?.url;
                 const priceRange =
                   p.units?.length > 0
                     ? (() => {
@@ -316,24 +320,38 @@
                 const hasVid = Boolean(p.youtubeId || p.uploadedVideoDataUrl);
                 return `
                   <div class="admin-inv-row ${avail ? '' : 'is-hidden'}">
-                    <div class="admin-inv-info">
-                      <div class="admin-inv-title">
-                        <strong>${p.name}</strong>
-                        <span class="status-badge ${avail ? 'verified' : 'probably'}">${avail ? 'On Map' : 'Hidden'}</span>
-                        <span class="status-badge match">${typeBadge} · ${assoc}</span>
-                      </div>
-                      <div class="table-sub">
-                        ${p.developer} · ${p.locality} · ${priceRange} · ${(p.photos || []).length} photos · ${(p.documents || []).length} docs${hasVid ? ' · Video attached' : ''}
+                    <div class="admin-inv-left">
+                      ${
+                        thumbUrl
+                          ? `<img src="${thumbUrl}" alt="${p.name}" class="admin-inv-thumb" />`
+                          : `<div class="admin-inv-thumb placeholder">LC</div>`
+                      }
+                      <div class="admin-inv-info">
+                        <div class="admin-inv-title">
+                          <strong>${p.name}</strong>
+                          <span class="status-badge ${avail ? 'verified' : 'probably'}">${avail ? 'Live on Map' : 'Hidden'}</span>
+                          <span class="status-badge match">${typeBadge} · ${assoc}</span>
+                        </div>
+                        <div class="table-sub">
+                          ${p.developer} · ${p.locality}
+                        </div>
+                        <div class="admin-inv-meta">
+                          <strong>${priceRange}</strong> · ${(p.photos || []).length} photos · ${(p.documents || []).length} docs${hasVid ? ' · Video' : ''}
+                        </div>
                       </div>
                     </div>
-                    <div class="admin-inv-actions">
-                      <button class="pill-small ad-accent-btn" data-inv-ad="${p.id}">🖼 Edit Ad</button>
-                      <button class="pill-small" data-inv-brochure-png="${p.id}">⬇ Download Ad (PNG)</button>
-                      <button class="pill-small" data-inv-brochure="${p.id}">📄 Builder Brochure</button>
-                      <button class="pill-small" data-inv-toggle="${p.id}">${avail ? 'Hide / Mark Sold' : 'Restore to Map'}</button>
-                      ${avail ? `<button class="pill-small" data-inv-view="${p.id}">View</button>` : ''}
-                      <button class="pill-small" data-inv-edit="${p.id}">Edit</button>
-                      <button class="pill-small danger-btn" data-inv-del="${p.id}">Remove</button>
+                    <div class="admin-inv-actions-stack">
+                      <div class="admin-inv-actions">
+                        <button class="pill-small admin-btn-primary" data-inv-edit="${p.id}">✏ Edit</button>
+                        <button class="pill-small ad-accent-btn" data-inv-ad="${p.id}">🖼 Photo Ad</button>
+                        <button class="pill-small" data-inv-brochure-png="${p.id}">⬇ Ad PNG</button>
+                        <button class="pill-small" data-inv-brochure="${p.id}">📄 Brochure</button>
+                      </div>
+                      <div class="admin-inv-actions secondary">
+                        ${avail ? `<button class="pill-small ghost-btn" data-inv-view="${p.id}">View on Map ↗</button>` : ''}
+                        <button class="pill-small ghost-btn" data-inv-toggle="${p.id}">${avail ? 'Hide / Mark Sold' : 'Restore to Map'}</button>
+                        <button class="pill-small danger-btn" data-inv-del="${p.id}">Remove</button>
+                      </div>
                     </div>
                   </div>`;
               })
@@ -341,10 +359,10 @@
 
       const filterPills = [
         ['all', 'All'],
-        ['apartment', '🏢 Flat'],
-        ['villa', '🏡 Bungalow'],
-        ['plot', '📐 Land'],
-        ['commercial', '🏛️ Commercial'],
+        ['apartment', 'Flat'],
+        ['villa', 'Bungalow'],
+        ['plot', 'Land'],
+        ['commercial', 'Commercial'],
       ]
         .map(
           ([val, lbl]) =>
@@ -353,31 +371,38 @@
         .join('');
 
       return `
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
-          <span class="section-label" style="margin:0 4px 0 0;">FILTER TYPE:</span>
-          ${filterPills}
-        </div>
-        <div class="admin-box" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div>
-            <div class="section-label" style="margin-bottom:2px;">LONGVIEW CAPITAL ADVISOR WHATSAPP (FOR CLIENT INQUIRIES &amp; ADS)</div>
-            <div class="table-sub">Used on the client card's "Inquire on WhatsApp / Book Site Visit" button &amp; optionally on your 1-page Photo Ad.</div>
+        <div class="admin-toolbar-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="section-label" style="margin:0 4px 0 0;">TYPE:</span>
+            ${filterPills}
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input id="inpAdvisorWa" class="admin-inp" style="width:200px;" value="${this.advisorWhatsapp}" placeholder="e.g. +91 98250 12345" />
-            <button type="button" class="pill-small ad-accent-btn" id="btnSaveAdvisorWa">Save</button>
-          </div>
+          <span class="table-sub">Showing ${filteredProps.length} of ${props.length} listings</span>
         </div>
+
         <div class="admin-inv-list">${rows}</div>
-        <div class="admin-footer-bar">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="pill-small" id="btnAdminNew">+ Add New Property</button>
-            <button class="pill-small" id="btnExportJson">Export Backup JSON</button>
-            <label class="pill-small" style="cursor:pointer;">
-              Import JSON
-              <input type="file" id="inpImportJson" accept=".json" style="display:none;" />
-            </label>
+
+        <div class="admin-box admin-settings-card">
+          <div class="admin-settings-row">
+            <div>
+              <div class="section-label" style="margin-bottom:2px;">ADVISOR WHATSAPP NUMBER</div>
+              <div class="table-sub">Used on client inquiry buttons and 1-page Photo Ads.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="inpAdvisorWa" class="admin-inp" style="width:210px;" value="${this.advisorWhatsapp}" placeholder="e.g. +91 98250 12345" />
+              <button type="button" class="pill-small ad-accent-btn" id="btnSaveAdvisorWa">Save</button>
+            </div>
           </div>
-          <button class="text-btn danger" id="btnResetSeed">Reset to Default Schemes</button>
+          <div class="admin-footer-bar" style="margin-top:12px;padding-top:12px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="pill-small" id="btnAdminNew">+ Add New Property</button>
+              <button class="pill-small" id="btnExportJson">Export Backup JSON</button>
+              <label class="pill-small" style="cursor:pointer;">
+                Import JSON
+                <input type="file" id="inpImportJson" accept=".json" style="display:none;" />
+              </label>
+            </div>
+            <button class="text-btn danger" id="btnResetSeed">Reset to Default Schemes</button>
+          </div>
         </div>
       `;
     }
@@ -697,6 +722,12 @@
     _bindRendered() {
       const q = (id) => this.modalEl.querySelector(`#${id}`);
       q('btnCloseAdmin')?.addEventListener('click', () => this.close());
+      q('btnAdminQuickNew')?.addEventListener('click', () => {
+        this.editingId = null;
+        this.draft = this._emptyDraft();
+        this.activeTab = 'form';
+        this.render();
+      });
       q('tabAdminInv')?.addEventListener('click', () => {
         this.activeTab = 'inventory';
         this.render();

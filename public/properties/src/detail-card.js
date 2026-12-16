@@ -407,8 +407,8 @@
       <div class="detail-top-badges">
         <div class="badge-strip">${assocBadge}${verBadge}</div>
         <div class="detail-actions">
-          <button class="pill-small ${isCompared ? 'ad-accent-btn' : ''}" id="btnCompareToggle" title="Add to side-by-side comparison">${isCompared ? '✓ Comparing' : '⇄ Compare'}</button>
-          <button class="star-btn ${isStarred ? 'starred' : ''}" id="btnDetailStar" title="Save to shortlist">${isStarred ? '★' : '☆'}</button>
+          <button class="pill-small ${isCompared ? 'ad-accent-btn' : ''}" id="btnCompareToggle" title="Add to side-by-side comparison">${isCompared ? '✓ Comparing' : '+ Compare'}</button>
+          <button class="pill-small detail-save-pill ${isStarred ? 'saved' : ''}" id="btnDetailStar" title="Save to shortlist">${isStarred ? '★ Saved' : '☆ Save'}</button>
           <button class="icon-close" id="btnDetailClose" title="Back to portfolio">×</button>
         </div>
       </div>
@@ -483,7 +483,7 @@
         <a class="cta-btn whatsapp-cta" href="${waHref}" target="_blank" rel="noopener" id="btnWhatsappVisit">
           💬 Inquire on WhatsApp / Book Site Visit
         </a>
-        <button type="button" class="pill-btn" id="btnOpenCompareNow">⇄ Side-by-Side Compare</button>
+        <button type="button" class="pill-btn" id="btnOpenCompareNow">⇄ Compare Properties</button>
       </div>
 
       <!-- 6. EXACT PROJECT SPECS & CONNECTIVITY -->
