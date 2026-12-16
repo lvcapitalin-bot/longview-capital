@@ -60,6 +60,7 @@
       this._renderAmenities();
       this._bindEvents();
       this._setMobileView('map');
+      this._setRightPanelOpen(true);
       this._updateAll(true);
       this._readUrlParams();
       this._renderPortfolioFeed();
@@ -207,6 +208,7 @@
       this.dom.searchInput.addEventListener('input', (e) => {
         this.state.search = e.target.value;
         this.dom.searchClearBtn.textContent = this.state.search ? '×' : '/';
+        this.dom.searchClearBtn.dataset.hasText = this.state.search ? 'true' : 'false';
         this._updateAll();
       });
       this.dom.searchClearBtn.addEventListener('click', () => {
@@ -214,6 +216,7 @@
           this.state.search = '';
           this.dom.searchInput.value = '';
           this.dom.searchClearBtn.textContent = '/';
+          this.dom.searchClearBtn.dataset.hasText = 'false';
           this._updateAll();
         } else {
           this.dom.searchInput.focus();
@@ -297,6 +300,19 @@
         this._syncSlidersUI();
         this._updateAll();
       };
+      const bringThumbForward = (sliderA, sliderB) => {
+        const activate = (active, other) => {
+          active.style.zIndex = '4';
+          other.style.zIndex = '2';
+        };
+        sliderA.addEventListener('pointerdown', () => activate(sliderA, sliderB));
+        sliderB.addEventListener('pointerdown', () => activate(sliderB, sliderA));
+        sliderA.addEventListener('focus', () => activate(sliderA, sliderB));
+        sliderB.addEventListener('focus', () => activate(sliderB, sliderA));
+      };
+      bringThumbForward(this.dom.sizeMin, this.dom.sizeMax);
+      bringThumbForward(this.dom.budgetMin, this.dom.budgetMax);
+
       this.dom.sizeMin.addEventListener('input', () => syncSize('min'));
       this.dom.sizeMax.addEventListener('input', () => syncSize('max'));
 
@@ -359,7 +375,11 @@
       });
       this.dom.btnToggleMoreFilters?.addEventListener('click', () => {
         const isHidden = this.dom.moreFiltersDrawer?.classList.toggle('hidden');
-        if (this.dom.moreFiltersArrow) this.dom.moreFiltersArrow.textContent = isHidden ? '▾' : '▴';
+        if (this.dom.moreFiltersArrow) {
+          this.dom.moreFiltersArrow.textContent = isHidden
+            ? 'Possession · Size · Nearby ▾'
+            : 'Hide extra ▴';
+        }
       });
       this.dom.mobileBottomNav?.querySelectorAll('[data-mobview]').forEach((btn) => {
         btn.addEventListener('click', () => this._setMobileView(btn.dataset.mobview));
@@ -501,6 +521,7 @@
       this.state = createDefaultState();
       this.dom.searchInput.value = '';
       this.dom.searchClearBtn.textContent = '/';
+      this.dom.searchClearBtn.dataset.hasText = 'false';
       this.dom.sizeMin.value = 0;
       this.dom.sizeMax.value = 8000;
       this.dom.rateMaxSlider.value = 16000;
@@ -617,9 +638,7 @@
       const toggleLabel = this.dom.btnToggleMoreFilters?.querySelector('span:first-child');
       if (toggleLabel) {
         toggleLabel.textContent =
-          advCount > 0
-            ? `⚙ More Filters (${advCount} active)`
-            : '⚙ More Filters (Possession, Area, Amenities, Nearby)';
+          advCount > 0 ? `⚙ More Filters (${advCount})` : '⚙ More Filters';
       }
     }
 
@@ -882,7 +901,7 @@
           this.dom.researchLogView.classList.remove('hidden');
           this.mapCtrl.updateData(this.latestEval, null, this.state.mode);
           this._renderResults(this.latestEval.matching);
-          if (window.innerWidth <= 768) this._setMobileView('map');
+          if (window.innerWidth <= 900) this._setMobileView('map');
         },
         onToggleStar: (id) => {
           if (this.myList.has(id)) this.myList.delete(id);
@@ -979,7 +998,7 @@
       this.dom.societyDetailView.classList.add('hidden');
       this.dom.researchLogView.classList.remove('hidden');
       this._setRightPanelOpen(!this.rightOpen || !this.dom.researchLogView.classList.contains('hidden'));
-      if (window.innerWidth <= 768) this._setMobileView('detail');
+      if (window.innerWidth <= 900) this._setMobileView('detail');
     }
 
     _setMobileView(view) {
@@ -1128,6 +1147,7 @@
         };
 
         tableOrEmptyHtml = `
+          <div class="cmp-scroll-hint">← Scroll horizontally to compare columns →</div>
           <div class="cmp-table-wrap">
             <table class="cmp-table">
               <thead>

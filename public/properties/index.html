@@ -34,8 +34,8 @@
     <!-- Map Hint Pill -->
     <div class="map-hint-pill" id="mapHintPill">
       <span class="hint-dot"></span>
-      <span>Click any gold pin or 3D tower to explore floor plans, pricing &amp; videos</span>
-      <button class="hint-close" id="btnDismissHint" title="Dismiss hint">×</button>
+      <span>Click any gold pin or tower to explore</span>
+      <button class="hint-close" id="btnDismissHint" title="Dismiss hint" aria-label="Dismiss map hint">×</button>
     </div>
 
     <!-- Left Floating Filter & Results Sidebar -->
@@ -64,7 +64,7 @@
             placeholder="Search locality or project name"
             autocomplete="off"
           />
-          <kbd class="search-kbd" id="searchClearBtn" title="Press / to focus">/</kbd>
+          <kbd class="search-kbd" id="searchClearBtn" data-has-text="false" title="Press / to focus">/</kbd>
         </div>
 
         <!-- LOCATION / LOCALITY SEARCH PILLS -->
@@ -138,8 +138,8 @@
         <!-- COLLAPSIBLE MORE FILTERS DRAWER -->
         <section class="filter-section compact" style="flex-direction:column;align-items:stretch;gap:8px;">
           <button type="button" class="pill-small more-filters-toggle" id="btnToggleMoreFilters">
-            <span>⚙ More Filters (Possession, Area, Amenities, Nearby)</span>
-            <span id="moreFiltersArrow">▾</span>
+            <span>⚙ More Filters</span>
+            <span class="more-filters-hint" id="moreFiltersArrow">Possession · Size · Nearby ▾</span>
           </button>
         </section>
 
@@ -322,7 +322,7 @@
     </aside>
 
     <!-- Bottom-right Map Controls -->
-    <div class="map-controls-stack" id="mapControls">
+    <div class="map-controls-stack shifted" id="mapControls">
       <div class="map-style-wrap">
         <button class="map-ctrl-btn" id="btnMapStyle" title="Map style"><span>🗂</span></button>
         <div class="map-style-popover hidden" id="mapStylePopover">
@@ -395,11 +395,15 @@
     <!-- Fullscreen Photo Lightbox Modal -->
     <div class="modal-backdrop hidden" id="lightboxModal">
       <div class="lightbox-card">
-        <button class="icon-close modal-close" id="btnCloseLightbox">×</button>
-        <img id="lightboxImg" src="" alt="" />
+        <div class="lightbox-topbar">
+          <span id="lightboxCaption"></span>
+          <button class="icon-close lightbox-close-btn" id="btnCloseLightbox" aria-label="Close fullscreen view">×</button>
+        </div>
+        <div class="lightbox-stage">
+          <img id="lightboxImg" src="" alt="" />
+        </div>
         <div class="lightbox-bar">
           <button class="pill-btn" id="btnLbPrev">← Prev</button>
-          <span id="lightboxCaption"></span>
           <button class="pill-btn" id="btnLbNext">Next →</button>
         </div>
       </div>

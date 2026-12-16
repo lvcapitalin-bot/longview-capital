@@ -169,7 +169,6 @@
           <div class="explainer-stage">
             <canvas class="explainer-canvas" width="1280" height="720" oncontextmenu="return false;"></canvas>
             <div class="explainer-badge">LONGVIEW CAPITAL · WALKTHROUGH</div>
-            <button class="explainer-fs-overlay" id="btnVidFsOverlay" title="Toggle Fullscreen">⤢ Fullscreen</button>
           </div>
           <div class="explainer-controls">
             <button class="pill-small" id="btnVidPlay">❚❚ Pause</button>
@@ -185,7 +184,6 @@
       this.ctx = this.canvas.getContext('2d');
       this.btnPlay = this.container.querySelector('#btnVidPlay');
       this.btnFs = this.container.querySelector('#btnVidFullscreen');
-      this.btnFsOverlay = this.container.querySelector('#btnVidFsOverlay');
       this.scrubber = this.container.querySelector('#vidScrubber');
 
       this.btnPlay.addEventListener('click', () => {
@@ -247,7 +245,6 @@
       };
 
       this.btnFs.addEventListener('click', toggleFs);
-      this.btnFsOverlay.addEventListener('click', toggleFs);
       this.canvas.addEventListener('dblclick', toggleFs);
 
       this._onFsChange = () => {

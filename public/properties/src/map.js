@@ -454,10 +454,12 @@
         layout: {
           'text-field': ['get', 'name'],
           'text-font': textFont,
-          'text-size': 13,
-          'text-offset': [0, 1.55],
+          'text-size': 12,
+          'text-offset': [0, 1.5],
           'text-anchor': 'top',
-          'text-allow-overlap': true,
+          'text-padding': 6,
+          'text-allow-overlap': false,
+          'text-optional': true,
         },
         paint: {
           'text-color': isLightText ? '#ffffff' : '#111827',

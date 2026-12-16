@@ -54,7 +54,9 @@
               autocomplete="current-password"
               required
             />
-            <button type="button" id="btnTogglePwVis" class="pw-eye-btn" title="Show/Hide password">👁</button>
+            <button type="button" id="btnTogglePwVis" class="pw-eye-btn" title="Show/Hide password" aria-label="Toggle password visibility">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
           </div>
           <div id="adminAuthError" class="admin-auth-error hidden">Incorrect admin password. Please try again.</div>
           <button type="submit" class="cta-btn" id="btnUnlockAdmin" style="width:100%;">Unlock Admin Panel</button>

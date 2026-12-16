@@ -95,12 +95,14 @@
       )
       .join('');
 
+    const isFloorPlan = active.category === 'Floor Plans';
+
     return `
       ${catPills}
       <div class="photo-stage">
         <div class="photo-hero-wrap" id="btnOpenLightbox" title="Click to enlarge photo">
-          <img src="${active.url}" alt="${soc.name} - ${active.caption || soc.locality}" class="scheme-photo" />
-          <span class="photo-expand-tag">⤢ Fullscreen (${safeIdx + 1}/${list.length})</span>
+          <img src="${active.url}" alt="${soc.name} - ${active.caption || soc.locality}" class="scheme-photo${isFloorPlan ? ' contain-fit' : ''}" />
+          <button type="button" class="photo-expand-tag" aria-label="Open photo fullscreen">⤢ Fullscreen (${safeIdx + 1}/${list.length})</button>
         </div>
         <div class="photo-caption-bar">
           <span>${active.caption || soc.name}</span>
@@ -595,6 +597,9 @@
         btnEmi?.addEventListener('click', () => {
           drawer?.classList.toggle('hidden');
           recalcEmi();
+          if (drawer && !drawer.classList.contains('hidden')) {
+            drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         });
         container.querySelector('#emiUnitSel')?.addEventListener('change', recalcEmi);
         container.querySelector('#emiRateRange')?.addEventListener('input', recalcEmi);
