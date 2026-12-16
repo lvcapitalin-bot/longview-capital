@@ -120,6 +120,12 @@
         'bottom-left'
       );
 
+      this.map.once('load', () => {
+        const attribEl = this.map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+        attribEl?.classList.remove('maplibregl-compact-show');
+        attribEl?.removeAttribute('open');
+      });
+
       this.popup = new maplibregl.Popup({
         closeButton: false,
         closeOnClick: false,

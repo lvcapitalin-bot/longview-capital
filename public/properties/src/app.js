@@ -1162,7 +1162,7 @@
                 ${row('Configurations', (p) => p.type === 'plot' ? `${p.bigha ? `${p.bigha} Bigha` : 'Land Parcel'}` : p.type === 'commercial' ? 'Commercial / Office' : [...new Set((p.units || []).map((u) => `${u.bhk} BHK`))].join(', ') || '—')}
                 ${row('Area (Sq. Yards)', (p) => formatRange((p.units || []).map((u) => Math.round((u.areaSqft || 0) / 9)), (v) => `${v.toLocaleString('en-IN')} Sq. Yd`))}
                 ${row('Area (Sq ft / SBA)', (p) => formatRange((p.units || []).map((u) => u.areaSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
-                ${row('RERA Carpet / Acreage', (p) => p.type === 'plot' ? `${p.acres} Acres` : formatRange((p.units || []).map((u) => u.carpetSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
+                ${row('Carpet / Acres', (p) => p.type === 'plot' ? `${p.acres} Acres` : formatRange((p.units || []).map((u) => u.carpetSqft), (v) => `${v.toLocaleString('en-IN')} sq ft`))}
                 ${row('Possession', (p) => p.type === 'plot' ? (p.tpScheme || 'Ready Parcel') : (p.ready ? `Ready To Move (${p.possessionYear})` : `Expected ${p.possessionYear}`))}
                 ${row('Scale', (p) => p.type === 'plot' ? `${p.bigha ? `${p.bigha} Bigha · ` : ''}${p.acres} Acres` : `${p.towers} Towers · ${p.floors} Floors · ${p.totalUnits} Units`)}
                 ${row('Nearest Transit', (p) => (p.nearest?.transit ? `${p.nearest.transit.name} (${p.nearest.transit.km.toFixed(1)} km)` : '—'))}

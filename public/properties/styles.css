@@ -1902,7 +1902,13 @@ body {
     right: 348px;
   }
   .maplibregl-ctrl-bottom-left {
-    left: 320px;
+    left: 318px;
+    bottom: 40px;
+  }
+  .bottom-status {
+    max-width: calc(100vw - 660px);
+    padding: 4px 10px;
+    font-size: 10.5px;
   }
   .top-toolbar {
     left: calc(50% - 14px);
@@ -3489,9 +3495,12 @@ body {
 .cmp-row-label {
   font-weight: 700;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.35;
 }
 
 .cmp-thumb {
