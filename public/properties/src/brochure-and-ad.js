@@ -187,12 +187,12 @@
     try {
       const originBase = baseUrlOverride && baseUrlOverride.trim()
         ? baseUrlOverride.trim()
-        : window.location.origin + window.location.pathname.replace(/admin(\.html)?$/i, 'index.html');
+        : 'https://www.lvcapital.in/properties/';
       const u = new URL(originBase, window.location.origin);
       u.searchParams.set('property', soc.id);
       return u.toString();
     } catch {
-      return `${window.location.origin}/properties/index.html?property=${encodeURIComponent(soc.id)}`;
+      return `https://www.lvcapital.in/properties/?property=${encodeURIComponent(soc.id)}`;
     }
   }
 
@@ -357,7 +357,7 @@
     ctx.fillText('VIEW FULL DETAILS, PHOTOS & MAP AT LONGVIEW CAPITAL:', padX + 26, footerY + 32);
 
     const shareUrl = getPropertyShareUrl(soc, options.shareBaseUrl);
-    const waPhone = (options.advisorWhatsapp || localStorage.getItem('longview_advisor_whatsapp') || '').trim();
+    const waPhone = (options.advisorWhatsapp || localStorage.getItem('longview_advisor_whatsapp') || '+91 79847 21288').trim();
     ctx.fillStyle = '#ffffff';
     ctx.font = '600 18px Inter, sans-serif';
     const footerText = waPhone

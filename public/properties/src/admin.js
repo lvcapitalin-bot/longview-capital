@@ -102,8 +102,8 @@
       this.photoAdTarget = null;
       this.photoAdChoice1 = 0;
       this.photoAdChoice2 = 1;
-      this.shareBaseUrl = localStorage.getItem('longview_share_base_url') || '';
-      this.advisorWhatsapp = localStorage.getItem('longview_advisor_whatsapp') || '';
+      this.shareBaseUrl = localStorage.getItem('longview_share_base_url') || 'https://www.lvcapital.in/properties/';
+      this.advisorWhatsapp = localStorage.getItem('longview_advisor_whatsapp') || '+91 79847 21288';
       this.draft = this._emptyDraft();
     }
 
@@ -773,9 +773,16 @@
 
         q('btnSaveAdvisorWa')?.addEventListener('click', () => {
           const val = q('inpAdvisorWa')?.value.trim() || '';
-          this.advisorWhatsapp = val;
-          localStorage.setItem('longview_advisor_whatsapp', val);
-          this.onToast(val ? `Saved Longview Capital WhatsApp: ${val}` : 'Cleared Advisor WhatsApp number.');
+          if (val) {
+            this.advisorWhatsapp = val;
+            localStorage.setItem('longview_advisor_whatsapp', val);
+            this.onToast(`Saved Longview Capital WhatsApp: ${val}`);
+          } else {
+            this.advisorWhatsapp = '+91 79847 21288';
+            localStorage.removeItem('longview_advisor_whatsapp');
+            this.onToast('Reset to default Longview Capital WhatsApp (+91 79847 21288).');
+            this.render();
+          }
         });
 
         this.modalEl.querySelectorAll('[data-inv-brochure-png]').forEach((btn) => {

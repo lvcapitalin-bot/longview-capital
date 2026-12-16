@@ -13,6 +13,7 @@
 
   const STORAGE_LIST_KEY = 'realtor_shortlist_v1';
   const ADVISOR_WA_KEY = 'longview_advisor_whatsapp';
+  const DEFAULT_ADVISOR_WA = '+91 79847 21288';
 
   const LOCATION_VIEW_CENTERS = {
     Gandhinagar: { center: [72.6585, 23.162], zoom: 13.4 },
@@ -863,7 +864,7 @@
       this.dom.societyDetailView.classList.remove('hidden');
 
       const matchRecord = this.latestEval?.matching?.find((m) => m.id === soc.id) || null;
-      const advisorWhatsapp = localStorage.getItem(ADVISOR_WA_KEY) || '';
+      const advisorWhatsapp = localStorage.getItem(ADVISOR_WA_KEY) || DEFAULT_ADVISOR_WA;
       const rendered = renderSocietyDetail({
         soc,
         matchRecord,
@@ -997,7 +998,7 @@
     }
 
     _sendShortlistWhatsapp() {
-      const advisorWhatsapp = localStorage.getItem(ADVISOR_WA_KEY) || '';
+      const advisorWhatsapp = localStorage.getItem(ADVISOR_WA_KEY) || DEFAULT_ADVISOR_WA;
       const cleanPhone = String(advisorWhatsapp).replace(/[^\d]/g, '');
       const starred = this.properties.filter((p) => this.myList.has(p.id) && p.available !== false);
       const list = starred.length > 0 ? starred : (this.latestEval?.matching || this.properties).slice(0, 3);
