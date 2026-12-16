@@ -442,38 +442,35 @@
             <div class="section-label" style="margin-bottom:2px;">${isPlot ? 'AREA &amp; VALUATION' : 'PRICING &amp; EXACT SPECIFICATIONS'}</div>
             <div class="pricing-headline-lg">${priceBanner}</div>
           </div>
-          ${prices.length > 0 ? `<button type="button" class="pill-small" id="btnToggleEmiCalc">🧮 EMI &amp; Stamp Duty</button>` : ''}
+          ${prices.length > 0 ? `<button type="button" class="pill-small" id="btnToggleEmiCalc">🧮 EMI Calculator</button>` : ''}
         </div>
         <div class="pricing-cards-stack">${pricingCardsHtml}</div>
 
-        <!-- Expandable EMI & Gujarat Stamp Duty Estimator -->
+        <!-- Expandable Monthly EMI Calculator -->
         <div class="emi-calc-drawer hidden" id="emiCalcDrawer">
-          <div class="section-label" style="margin-bottom:8px;">ALL-IN COST, STAMP DUTY &amp; EMI ESTIMATOR</div>
+          <div class="section-label" style="margin-bottom:8px;">MONTHLY EMI CALCULATOR</div>
           <div class="emi-grid">
             <div>
               <label class="admin-label">Configuration</label>
               <select id="emiUnitSel" class="admin-inp">${emiUnitOptions}</select>
             </div>
             <div>
-              <label class="admin-label">Buyer Registration (Gujarat)</label>
-              <select id="emiBuyerType" class="admin-inp">
-                <option value="male">Male / Joint (4.9% Stamp + 1% Reg)</option>
-                <option value="female">Female Sole Owner (4.9% Stamp + 0% Reg)</option>
-              </select>
+              <label class="admin-label">Interest Rate (<span id="emiRateVal">8.6</span>% p.a.)</label>
+              <input id="emiRateRange" type="range" min="7.0" max="12.0" step="0.1" value="8.6" class="single-slider" />
             </div>
             <div>
               <label class="admin-label">Down Payment (<span id="emiDpVal">20</span>%)</label>
               <input id="emiDpRange" type="range" min="10" max="60" step="5" value="20" class="single-slider" />
             </div>
             <div>
-              <label class="admin-label">Tenure (<span id="emiYrsVal">20</span> yrs @ <span id="emiRateVal">8.6</span>%)</label>
+              <label class="admin-label">Tenure (<span id="emiYrsVal">20</span> yrs)</label>
               <input id="emiYrsRange" type="range" min="5" max="30" step="1" value="20" class="single-slider" />
             </div>
           </div>
           <div class="emi-results-row">
             <div><span>Est. Monthly EMI</span><strong id="emiMonthlyOut">—</strong></div>
-            <div><span>Stamp Duty + Reg.</span><strong id="emiStampOut">—</strong></div>
-            <div><span>All-In Approx.</span><strong id="emiTotalOut">—</strong></div>
+            <div><span>Loan Amount</span><strong id="emiLoanOut">—</strong></div>
+            <div><span>Down Payment</span><strong id="emiDpAmtOut">—</strong></div>
           </div>
         </div>
       </section>
@@ -561,25 +558,25 @@
           btn.addEventListener('click', () => onVideoModeChange(btn.dataset.vmode));
         });
 
-        // EMI & Gujarat Stamp Duty Calculator wiring
+        // EMI Calculator wiring
         const drawer = container.querySelector('#emiCalcDrawer');
         const btnEmi = container.querySelector('#btnToggleEmiCalc');
         const recalcEmi = () => {
           const priceCr = Number(container.querySelector('#emiUnitSel')?.value) || 1;
-          const buyer = container.querySelector('#emiBuyerType')?.value || 'male';
+          const rateAnnual = Number(container.querySelector('#emiRateRange')?.value) || 8.6;
           const dpPct = Number(container.querySelector('#emiDpRange')?.value) || 20;
           const yrs = Number(container.querySelector('#emiYrsRange')?.value) || 20;
-          const rateAnnual = 8.6;
 
+          const rateVal = container.querySelector('#emiRateVal');
           const dpVal = container.querySelector('#emiDpVal');
           const yrsVal = container.querySelector('#emiYrsVal');
+          if (rateVal) rateVal.textContent = rateAnnual.toFixed(1);
           if (dpVal) dpVal.textContent = dpPct;
           if (yrsVal) yrsVal.textContent = yrs;
 
           const priceInr = priceCr * 10000000;
-          const stampPct = buyer === 'female' ? 0.049 : 0.059;
-          const stampInr = priceInr * stampPct;
-          const loanPrincipal = priceInr * (1 - dpPct / 100);
+          const dpInr = priceInr * (dpPct / 100);
+          const loanPrincipal = priceInr - dpInr;
           const r = rateAnnual / 12 / 100;
           const n = yrs * 12;
           const emi =
@@ -588,11 +585,11 @@
               : loanPrincipal / n;
 
           const mOut = container.querySelector('#emiMonthlyOut');
-          const sOut = container.querySelector('#emiStampOut');
-          const tOut = container.querySelector('#emiTotalOut');
+          const lOut = container.querySelector('#emiLoanOut');
+          const dOut = container.querySelector('#emiDpAmtOut');
           if (mOut) mOut.textContent = `${formatInrCompact(emi)}/mo`;
-          if (sOut) sOut.textContent = formatInrCompact(stampInr);
-          if (tOut) tOut.textContent = formatInrCompact(priceInr + stampInr);
+          if (lOut) lOut.textContent = formatInrCompact(loanPrincipal);
+          if (dOut) dOut.textContent = formatInrCompact(dpInr);
         };
 
         btnEmi?.addEventListener('click', () => {
@@ -600,7 +597,7 @@
           recalcEmi();
         });
         container.querySelector('#emiUnitSel')?.addEventListener('change', recalcEmi);
-        container.querySelector('#emiBuyerType')?.addEventListener('change', recalcEmi);
+        container.querySelector('#emiRateRange')?.addEventListener('input', recalcEmi);
         container.querySelector('#emiDpRange')?.addEventListener('input', recalcEmi);
         container.querySelector('#emiYrsRange')?.addEventListener('input', recalcEmi);
 
