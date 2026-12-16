@@ -11,6 +11,22 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  async rewrites() {
+    return [
+      {
+        source: "/properties",
+        destination: "/properties/index.html",
+      },
+      {
+        source: "/properties/",
+        destination: "/properties/index.html",
+      },
+      {
+        source: "/properties/admin",
+        destination: "/properties/admin.html",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

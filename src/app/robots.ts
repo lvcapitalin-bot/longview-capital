@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/pms-preview"],
+        disallow: ["/api/", "/pms-preview", "/properties/admin", "/properties/admin.html"],
       },
       {
         userAgent: [
@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot",
         ],
         allow: "/",
-        disallow: ["/api/", "/pms-preview"],
+        disallow: ["/api/", "/pms-preview", "/properties/admin", "/properties/admin.html"],
       },
     ],
     sitemap: "https://www.lvcapital.in/sitemap.xml",

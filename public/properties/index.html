@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/properties/" />
+  <title>Longview Capital · Property Explorer · Ahmedabad &amp; Gandhinagar</title>
+  <link rel="icon" type="image/jpeg" href="./assets/longview-icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-viewport MapLibre 3D/2D Map -->
+    <div id="map" class="map-canvas"></div>
+
+    <!-- Pure Client-Facing Top Pill Toolbar -->
+    <header class="top-toolbar" id="topToolbar">
+      <button class="pill-btn" id="btnGuide" title="Open walkthrough">Guide</button>
+      <button class="pill-btn" id="btnTour" title="Fly through featured properties">Tour</button>
+      <button class="pill-btn" id="btnCompareTop" title="Compare properties side by side">⇄ Compare</button>
+      <button class="pill-btn" id="btnSatellite" title="Toggle Satellite / Color Streets view">🛰 Satellite</button>
+      <button class="pill-btn icon-only" id="btnTheme" title="Switch light or dark theme" aria-label="Switch light or dark theme">
+        <span id="themeIcon">☾</span>
+      </button>
+      <button class="pill-btn" id="btnResearchLog" title="Toggle Portfolio list panel">Properties</button>
+      <button class="pill-btn" id="btnHidePanels" title="Hide side panels to inspect the map">Hide panels</button>
+    </header>
+
+    <!-- Map Hint Pill -->
+    <div class="map-hint-pill" id="mapHintPill">
+      <span class="hint-dot"></span>
+      <span>Click any gold pin or 3D tower to explore floor plans, pricing &amp; videos</span>
+      <button class="hint-close" id="btnDismissHint" title="Dismiss hint">×</button>
+    </div>
+
+    <!-- Left Floating Filter & Results Sidebar -->
+    <aside class="panel left-panel" id="leftPanel">
+      <div class="panel-scroll" id="leftPanelScroll">
+        <div class="mobile-sheet-topbar">
+          <span class="section-label" style="margin:0;">FILTERS &amp; RESULTS</span>
+          <button type="button" class="pill-small mob-back-map-btn" data-mob-back>🗺 Back to Map</button>
+        </div>
+        <div class="brand-row longview-brand-row">
+          <div class="longview-lockup">
+            <img src="./assets/longview-icon.jpg" alt="Longview Capital" class="longview-logo-img" />
+            <div>
+              <div class="longview-title">LONGVIEW CAPITAL</div>
+              <div class="longview-tagline">THINK · INVEST · GROW</div>
+            </div>
+          </div>
+          <span class="unit-badge">Ahm · Gnr</span>
+        </div>
+
+        <h1 class="hero-heading">Find properties that fit.</h1>
+
+        <!-- Search Input -->
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search locality (e.g. Gandhinagar, Ahmedabad, PDPU Rd) or project"
+            autocomplete="off"
+          />
+          <kbd class="search-kbd" id="searchClearBtn" title="Press / to focus">/</kbd>
+        </div>
+
+        <!-- CLEAR LOCATION / LOCALITY SEARCH PILLS -->
+        <section class="filter-section">
+          <div class="section-header-row">
+            <span class="section-label">LOCATION / CITY</span>
+            <span class="muted-meta" id="activeLocLabel">All Areas</span>
+          </div>
+          <div class="pill-cloud" id="locationFilterPills">
+            <button class="filter-pill active" data-loc="all">All</button>
+            <button class="filter-pill" data-loc="Gandhinagar">Gandhinagar</button>
+            <button class="filter-pill" data-loc="Ahmedabad">Ahmedabad</button>
+            <button class="filter-pill" data-loc="Dholera">Dholera</button>
+            <button class="filter-pill" data-loc="PDPU Road">PDPU Road</button>
+            <button class="filter-pill" data-loc="Ambli">Ambli</button>
+            <button class="filter-pill" data-loc="Gota">Gota</button>
+            <button class="filter-pill" data-loc="GIFT City">GIFT City</button>
+          </div>
+        </section>
+
+        <!-- Transaction Mode -->
+        <div class="mode-row">
+          <div class="segmented" role="group" aria-label="Transaction mode">
+            <button class="seg-btn active" data-mode="buy" id="modeBuy">Buy</button>
+            <button class="seg-btn" data-mode="rent" id="modeRent">Rent</button>
+          </div>
+          <button class="preset-link" id="btnFitAll">Frame all properties</button>
+        </div>
+
+        <!-- PROPERTY TYPE (ALWAYS VISIBLE) -->
+        <section class="filter-section">
+          <div class="section-label">PROPERTY TYPE</div>
+          <div class="pill-cloud" id="typeGrid">
+            <button class="filter-pill active" data-type="all">All</button>
+            <button class="filter-pill" data-type="apartment">🏢 Flat</button>
+            <button class="filter-pill" data-type="villa">🏡 Bungalow</button>
+            <button class="filter-pill" data-type="plot">📐 Land</button>
+            <button class="filter-pill" data-type="commercial">🏛️ Commercial</button>
+          </div>
+        </section>
+
+        <!-- BHK -->
+        <section class="filter-section">
+          <div class="section-label">BHK</div>
+          <div class="chip-row" id="bhkRow">
+            <button class="chip-btn" data-bhk="1">1</button>
+            <button class="chip-btn" data-bhk="2">2</button>
+            <button class="chip-btn" data-bhk="3">3</button>
+            <button class="chip-btn" data-bhk="4">4</button>
+            <button class="chip-btn" data-bhk="5">5+</button>
+          </div>
+        </section>
+
+        <!-- BUDGET / MONTHLY RENT -->
+        <section class="filter-section">
+          <div class="section-header-row">
+            <span class="section-label" id="budgetLabel">BUDGET</span>
+            <span class="range-readout" id="budgetReadout">Any price</span>
+          </div>
+          <div class="dual-range" id="budgetRangeWrap">
+            <div class="range-track"></div>
+            <div class="range-fill" id="budgetRangeFill"></div>
+            <input type="range" id="budgetMin" min="0" max="20" step="0.25" value="0" />
+            <input type="range" id="budgetMax" min="0" max="20" step="0.25" value="20" />
+          </div>
+        </section>
+
+        <!-- COLLAPSIBLE MORE FILTERS DRAWER -->
+        <section class="filter-section compact" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <button type="button" class="pill-small more-filters-toggle" id="btnToggleMoreFilters">
+            <span>⚙ More Filters (Possession, Area, Amenities, Nearby)</span>
+            <span id="moreFiltersArrow">▾</span>
+          </button>
+        </section>
+
+        <div id="moreFiltersDrawer" class="more-filters-drawer hidden">
+          <!-- ASSOCIATION TYPE -->
+          <section class="filter-section">
+            <div class="section-label">LISTING TYPE</div>
+            <div class="pill-cloud" id="associationPills">
+              <button class="filter-pill active" data-assoc="all">All</button>
+              <button class="filter-pill" data-assoc="builder">New Project</button>
+              <button class="filter-pill" data-assoc="resale">Resale</button>
+              <button class="filter-pill" data-assoc="exclusive">Exclusive</button>
+            </div>
+          </section>
+
+          <!-- SMALLEST BEDROOM -->
+          <section class="filter-section">
+            <div class="section-header-row">
+              <span class="section-label">SMALLEST BEDROOM</span>
+              <div class="mini-segmented">
+                <button class="mini-seg active" id="bedModeAny">Any</button>
+                <button class="mini-seg" id="bedModeArea">Area</button>
+              </div>
+            </div>
+
+            <div id="bedroomAreaControls" class="bedroom-controls hidden">
+              <div class="bedroom-unit-row">
+                <span class="bedroom-readout" id="bedroomReadout">at least 14.0 vaar (126 sq ft)</span>
+                <div class="mini-segmented">
+                  <button class="mini-seg active" id="unitVaar">Vaar</button>
+                  <button class="mini-seg" id="unitSqft">Sq ft</button>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="bedroomSlider"
+                class="single-slider"
+                min="80"
+                max="240"
+                step="2"
+                value="126"
+              />
+              <p class="helper-text">
+                Every bedroom must be at least this big. 1 Vaar (Sq yd) = 9 sq ft.
+              </p>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkProbablyFits" checked />
+                <span>Include estimated bedroom sizes</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- PROPERTY SIZE -->
+          <section class="filter-section">
+            <div class="section-header-row">
+              <span class="section-label">PROPERTY SIZE (SQ FT)</span>
+              <span class="range-readout" id="sizeReadout">Any sq ft</span>
+            </div>
+            <div class="dual-range" id="sizeRangeWrap">
+              <div class="range-track"></div>
+              <div class="range-fill" id="sizeRangeFill"></div>
+              <input type="range" id="sizeMin" min="0" max="8000" step="100" value="0" />
+              <input type="range" id="sizeMax" min="0" max="8000" step="100" value="8000" />
+            </div>
+          </section>
+
+          <!-- MAX RATE PER SQ FT -->
+          <section class="filter-section">
+            <div class="section-header-row">
+              <span class="section-label">MAX RATE (₹ / SQ FT)</span>
+              <span class="range-readout" id="rateReadout">Any rate</span>
+            </div>
+            <input
+              type="range"
+              id="rateMaxSlider"
+              class="single-slider"
+              min="4000"
+              max="16000"
+              step="500"
+              value="16000"
+            />
+          </section>
+
+          <!-- POSSESSION -->
+          <section class="filter-section">
+            <div class="section-label">POSSESSION</div>
+            <div class="pill-cloud" id="possessionPills">
+              <button class="filter-pill active" data-poss="any">Any</button>
+              <button class="filter-pill" data-poss="ready">Ready to move</button>
+              <button class="filter-pill" data-poss="2026">By 2026</button>
+              <button class="filter-pill" data-poss="2028">By 2028</button>
+            </div>
+          </section>
+
+          <!-- AMENITIES -->
+          <section class="filter-section">
+            <div class="section-label">AMENITIES</div>
+            <div class="pill-cloud" id="quickAmenities"></div>
+            <div id="moreAmenitiesDrawer" class="more-amenities hidden">
+              <input
+                type="text"
+                id="amenitySearch"
+                class="mini-search"
+                placeholder="Find an amenity"
+              />
+              <div class="amenity-checklist" id="amenityChecklist"></div>
+            </div>
+          </section>
+
+          <!-- NEARBY -->
+          <section class="filter-section">
+            <div class="section-label">NEARBY</div>
+            <div class="pill-cloud" id="nearbyPills">
+              <button class="filter-pill" data-nearby="park">Park 500 m</button>
+              <button class="filter-pill" data-nearby="transit">Metro or BRTS 1.5 km</button>
+              <button class="filter-pill" data-nearby="school">Univ. / School 1 km</button>
+              <button class="filter-pill" data-nearby="hospital">Hospital 2 km</button>
+              <button class="filter-pill" data-nearby="mall">Mall / Plaza 1.5 km</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="filter-section compact">
+          <span class="muted-meta" id="activeFilterSummary">Showing available schemes</span>
+          <button class="reset-link hidden" id="btnResetFilters">Reset all filters</button>
+        </section>
+
+        <!-- MY LIST -->
+        <section class="filter-section">
+          <div class="section-header-row">
+            <span class="section-label">SHORTLIST</span>
+            <span class="muted-meta" id="myListCountLabel">empty</span>
+          </div>
+          <div class="mylist-controls">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkMyListOnly" />
+              <span>Show only shortlisted</span>
+            </label>
+            <div class="mylist-actions" style="display:flex;gap:10px;align-items:center;">
+              <button class="text-btn" id="btnShareList">Copy Link</button>
+              <button class="text-btn" id="btnWhatsappShortlist" style="color:#15803d;font-weight:700;">💬 WhatsApp List</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- MATCHING SCHEMES COUNTER -->
+        <section class="results-summary-section">
+          <div class="section-header-row">
+            <span class="section-label">MATCHING PROPERTIES</span>
+            <button class="text-btn" id="btnZoomToResults">Zoom map to results</button>
+          </div>
+          <div class="big-counter" id="matchingCount">0</div>
+          <div class="breakdown-line" id="matchingBreakdown"></div>
+        </section>
+
+        <!-- RESULTS -->
+        <section class="results-section">
+          <div class="section-header-row">
+            <span class="section-label">RESULTS</span>
+            <select id="sortSelect" class="sort-select" aria-label="Sort results">
+              <option value="best">Best match</option>
+              <option value="priceAsc">Price, low to high</option>
+              <option value="listings">Most units available</option>
+            </select>
+          </div>
+          <div id="resultsContainer" class="results-container"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Right Floating Panel (Property List or Property Detail Card) -->
+    <aside class="panel right-panel" id="rightPanel">
+      <div class="mobile-sheet-topbar right-sheet-bar">
+        <span class="section-label" style="margin:0;">PROPERTY SHOWCASE</span>
+        <button type="button" class="pill-small mob-back-map-btn" data-mob-back>🗺 Back to Map</button>
+      </div>
+      <div id="researchLogView" class="panel-scroll">
+        <div class="right-header">
+          <div>
+            <div class="section-label">CURATED SHOWCASE · <span id="logModeBadge">LIVE</span></div>
+            <h2 class="right-subtitle">Available properties on map</h2>
+          </div>
+          <button class="icon-close" id="btnCloseRightLog" title="Close panel">×</button>
+        </div>
+        <div id="researchLogFeed" class="log-feed"></div>
+      </div>
+
+      <div id="societyDetailView" class="panel-scroll hidden"></div>
+    </aside>
+
+    <!-- Bottom-right Map Controls -->
+    <div class="map-controls-stack" id="mapControls">
+      <div class="map-style-wrap">
+        <button class="map-ctrl-btn" id="btnMapStyle" title="Map style"><span>🗂</span></button>
+        <div class="map-style-popover hidden" id="mapStylePopover">
+          <div class="popover-title">MAP STYLE</div>
+          <div class="style-choices">
+            <button class="style-choice" data-style="satellite">🛰 Satellite</button>
+            <button class="style-choice active" data-style="streets">🗺 Color Streets</button>
+            <button class="style-choice" data-style="dark">Dark map</button>
+            <button class="style-choice" data-style="night">Night</button>
+          </div>
+          <div class="popover-divider"></div>
+          <label class="checkbox-row compact">
+            <input type="checkbox" id="chkLayerLandmarks" checked />
+            <span>Landmarks &amp; Metro</span>
+          </label>
+          <label class="checkbox-row compact">
+            <input type="checkbox" id="chkLayerGlow" checked />
+            <span>Glow</span>
+          </label>
+          <label class="checkbox-row compact">
+            <input type="checkbox" id="chkLayerBoundaries" checked />
+            <span>Boundaries</span>
+          </label>
+          <label class="checkbox-row compact">
+            <input type="checkbox" id="chkLayerNames" checked />
+            <span>Area Names</span>
+          </label>
+        </div>
+      </div>
+
+      <button class="map-ctrl-btn" id="btnMyLocation" title="Show my location">⌖</button>
+      <button class="map-ctrl-btn" id="btnWholeCity" title="Frame all properties">⌂</button>
+      <button class="map-ctrl-btn text-ctrl" id="btnToggle3D" title="Toggle 2D / 3D">3D</button>
+
+      <div class="zoom-group">
+        <button class="map-ctrl-btn" id="btnZoomIn" title="Zoom in">+</button>
+        <button class="map-ctrl-btn" id="btnZoomOut" title="Zoom out">−</button>
+      </div>
+    </div>
+
+    <!-- Bottom-center Status Bar (with discreet unhighlighted link to separate Admin page) -->
+    <footer class="bottom-status" id="bottomStatus">
+      <span class="status-brand-chip">Longview Capital</span>
+      <span class="status-sep">·</span>
+      <span id="statusSummaryText">Loading curated properties...</span>
+      <span class="status-sep">·</span>
+      <a href="./admin.html" class="subtle-admin-link">Admin</a>
+    </footer>
+
+    <!-- Mobile Bottom Switcher Bar (shown <= 768px) -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile view navigation">
+      <button type="button" class="mob-nav-btn active" data-mobview="map" id="mobBtnMap">🗺 Map</button>
+      <button type="button" class="mob-nav-btn" data-mobview="list" id="mobBtnList">🔍 Filters &amp; List</button>
+      <button type="button" class="mob-nav-btn" data-mobview="detail" id="mobBtnDetail">🏢 Details</button>
+    </nav>
+
+    <!-- Guide Modal -->
+    <div class="modal-backdrop hidden" id="guideModal">
+      <div class="modal-card guide-card">
+        <button class="icon-close modal-close" id="btnCloseGuide">×</button>
+        <div class="guide-step-dots" id="guideDots"></div>
+        <div id="guideBody"></div>
+        <div class="guide-footer">
+          <button class="pill-btn" id="btnGuidePrev">Back</button>
+          <div class="guide-footer-right">
+            <button class="cta-btn" id="btnGuideNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Comparison Modal -->
+    <div class="modal-backdrop hidden" id="compareModal">
+      <div class="modal-card compare-modal-card">
+        <div class="compare-modal-head">
+          <div>
+            <div class="section-label" style="margin-bottom:2px;">LONGVIEW CAPITAL · COMPARE SCHEMES</div>
+            <h2 style="margin:0;font-size:18px;">Side-by-Side Property Comparison</h2>
+          </div>
+          <button class="icon-close" id="btnCloseCompare">×</button>
+        </div>
+        <div id="compareBody" class="compare-body"></div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Photo Lightbox Modal -->
+    <div class="modal-backdrop hidden" id="lightboxModal">
+      <div class="lightbox-card">
+        <button class="icon-close modal-close" id="btnCloseLightbox">×</button>
+        <img id="lightboxImg" src="" alt="" />
+        <div class="lightbox-bar">
+          <button class="pill-btn" id="btnLbPrev">← Prev</button>
+          <span id="lightboxCaption"></span>
+          <button class="pill-btn" id="btnLbNext">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script defer src="./src/utils.js"></script>
+  <script defer src="./src/storage.js"></script>
+  <script defer src="./src/data/realtor-seed.js"></script>
+  <script defer src="./src/filter.js"></script>
+  <script defer src="./src/map.js"></script>
+  <script defer src="./src/video-explainer.js"></script>
+  <script defer src="./src/brochure-and-ad.js"></script>
+  <script defer src="./src/detail-card.js"></script>
+  <script defer src="./src/app.js"></script>
+</body>
+</html>

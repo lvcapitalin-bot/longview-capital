@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <base href="/properties/" />
+  <title>Longview Capital · Realtor Admin</title>
+  <link rel="icon" type="image/jpeg" href="./assets/longview-icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="admin-page-body">
+  <div class="admin-page-shell">
+    <header class="admin-page-topbar">
+      <div class="longview-lockup">
+        <img src="./assets/longview-icon.jpg" alt="Longview Capital" class="longview-logo-img large" />
+        <div>
+          <div class="section-label" style="margin-bottom:2px;">LONGVIEW CAPITAL · REALTOR ADMIN</div>
+          <h1 style="margin:0;font-size:22px;font-weight:600;">Inventory &amp; Scheme Manager</h1>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button type="button" id="btnAdminLock" class="pill-btn hidden" title="Lock Admin Panel">🔒 Lock</button>
+        <a href="./index.html" class="pill-btn" style="display:inline-flex;align-items:center;text-decoration:none;">← View Client Map</a>
+      </div>
+    </header>
+
+    <!-- Admin Password Gate -->
+    <div id="adminAuthGate" class="admin-auth-gate">
+      <div class="modal-card admin-auth-card">
+        <div class="longview-lockup" style="margin-bottom:14px;">
+          <img src="./assets/longview-icon.jpg" alt="Longview Capital" class="longview-logo-img large" />
+          <div>
+            <div class="section-label" style="margin-bottom:2px;">LONGVIEW CAPITAL</div>
+            <h2 style="margin:0;font-size:19px;">Admin Access Required</h2>
+          </div>
+        </div>
+        <p class="helper-text" style="margin-bottom:14px;">
+          Enter your Longview Capital realtor password to manage properties, builder brochures, and 1-page Photo Ads.
+        </p>
+        <form id="adminAuthForm" class="admin-auth-form">
+          <div class="admin-pw-wrap">
+            <input
+              type="password"
+              id="inpAdminPassword"
+              class="admin-inp"
+              placeholder="Enter Admin Password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="btnTogglePwVis" class="pw-eye-btn" title="Show/Hide password">👁</button>
+          </div>
+          <div id="adminAuthError" class="admin-auth-error hidden">Incorrect admin password. Please try again.</div>
+          <button type="submit" class="cta-btn" id="btnUnlockAdmin" style="width:100%;">Unlock Admin Panel</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="adminHost" class="admin-page-container hidden">
+      <div class="modal-card admin-card standalone"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script defer src="./src/utils.js"></script>
+  <script defer src="./src/storage.js"></script>
+  <script defer src="./src/data/realtor-seed.js"></script>
+  <script defer src="./src/brochure-and-ad.js"></script>
+  <script defer src="./src/admin.js"></script>
+  <script defer src="./src/admin-page.js"></script>
+</body>
+</html>
