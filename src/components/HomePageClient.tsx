@@ -93,14 +93,6 @@ export default function HomePageClient() {
                 <span>Explore Our Research</span>
                 <ArrowUpRight className="w-4 h-4 text-gold" />
               </Link>
-
-              <a
-                href="/properties"
-                className="w-full sm:w-auto px-7 py-3.5 bg-navy hover:bg-navy/90 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-sm transition duration-200 flex items-center justify-center gap-2"
-              >
-                <span>Explore Properties</span>
-                <ArrowUpRight className="w-4 h-4 text-gold" />
-              </a>
             </div>
 
             {/* Credential Indicators Ribbon (SEBI Registration In Process) */}

@@ -102,7 +102,6 @@ export const BRAND = {
     { label: "Home", href: "/" },
     { label: "About Us", href: "/about" },
     { label: "Research", href: "/research" },
-    { label: "Properties", href: "/properties" },
     { label: "Our Philosophy", href: "/philosophy" },
     { label: "Insights", href: "/insights" },
     { label: "Contact", href: "/contact" },
