@@ -22,7 +22,11 @@ export const metadata: Metadata = {
     "Longview Capital",
     "Harsh Nenwani",
     "Sunny Nenwani",
-    "Wealth Advisory Bodakdev Ahmedabad"
+    "Wealth Advisory Bodakdev Ahmedabad",
+    "Longview Capital Properties",
+    "Ahmedabad Real Estate Advisory",
+    "Gandhinagar PDPU Road Properties",
+    "Dholera SIR Land Parcels"
   ],
   authors: [{ name: "Longview Capital" }, { name: "Harsh Nenwani" }, { name: "Sunny Nenwani" }],
   creator: "Longview Capital",
@@ -172,7 +176,9 @@ export default function RootLayout({
           "Corporate Governance & Management Integrity",
           "Working Capital and Cash Flow Analysis",
           "Valuation Discipline & Margin of Safety",
-          "Long-term Wealth Compounding"
+          "Long-term Wealth Compounding",
+          "Real Estate Advisory Ahmedabad, Gandhinagar & Dholera SIR",
+          "Residential Flats, Luxury Villas, Commercial & Land Mandates"
         ],
         sameAs: [
           "https://www.google.com/maps/place/Longview+Capital/@23.0355544,72.5197583,17z/data=!3m1!4b1!4m6!3m5!1s0x395e9b66da621e51:0x40ab133bd4f6086d!8m2!3d23.0355544!4d72.5197583!16s%2Fg%2F11_1n4tqb5",
@@ -188,6 +194,16 @@ export default function RootLayout({
         publisher: {
           "@id": "https://www.lvcapital.in/#organization",
         },
+        hasPart: [
+          {
+            "@type": "CollectionPage",
+            "@id": "https://www.lvcapital.in/properties#webpage",
+            name: "Longview Capital Properties | Ahmedabad, Gandhinagar & Dholera SIR",
+            url: "https://www.lvcapital.in/properties",
+            description:
+              "Interactive 3D map and property explorer for flats, bungalows, commercial spaces, and Dholera SIR land mandates by Longview Capital.",
+          },
+        ],
         potentialAction: {
           "@type": "SearchAction",
           target: "https://www.lvcapital.in/insights?q={search_term_string}",

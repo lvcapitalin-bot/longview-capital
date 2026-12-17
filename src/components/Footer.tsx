@@ -38,12 +38,21 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs">
               {BRAND.navigation.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-warmgrey hover:text-navy hover:underline transition"
-                  >
-                    {item.label}
-                  </Link>
+                  {item.href.startsWith("/properties") ? (
+                    <a
+                      href={item.href}
+                      className="text-warmgrey hover:text-navy hover:underline transition"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="text-warmgrey hover:text-navy hover:underline transition"
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               ))}
               <li>

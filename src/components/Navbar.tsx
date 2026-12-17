@@ -41,19 +41,23 @@ export const Navbar: React.FC = () => {
           <LongviewLogo size="md" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-6">
             {BRAND.navigation.map((item) => {
               const isActive = pathname === item.href;
+              const cls = `text-sm font-medium tracking-wide transition-colors relative py-1 whitespace-nowrap ${
+                isActive
+                  ? "text-navy font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-gold"
+                  : "text-navy/80 hover:text-navy hover:after:w-full"
+              }`;
+              if (item.href.startsWith("/properties")) {
+                return (
+                  <a key={item.href} href={item.href} className={cls}>
+                    {item.label}
+                  </a>
+                );
+              }
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`text-sm font-medium tracking-wide transition-colors relative py-1 ${
-                    isActive
-                      ? "text-navy font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-gold"
-                      : "text-navy/80 hover:text-navy hover:after:w-full"
-                  }`}
-                >
+                <Link key={item.href} href={item.href} className={cls}>
                   {item.label}
                 </Link>
               );
@@ -97,14 +101,28 @@ export const Navbar: React.FC = () => {
           <nav className="flex flex-col space-y-4">
             {BRAND.navigation.map((item) => {
               const isActive = pathname === item.href;
+              const cls = `text-lg font-medium py-2 border-b border-gold-border/40 flex items-center justify-between ${
+                isActive ? "text-gold-dark font-bold" : "text-navy"
+              }`;
+              if (item.href.startsWith("/properties")) {
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cls}
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-xs text-warmgrey">&rarr;</span>
+                  </a>
+                );
+              }
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`text-lg font-medium py-2 border-b border-gold-border/40 flex items-center justify-between ${
-                    isActive ? "text-gold-dark font-bold" : "text-navy"
-                  }`}
+                  className={cls}
                 >
                   <span>{item.label}</span>
                   <span className="text-xs text-warmgrey">&rarr;</span>

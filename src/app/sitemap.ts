@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const coreRoutes = [
     { route: "", changeFrequency: "daily" as const, priority: 1.0 },
+    { route: "/properties", changeFrequency: "weekly" as const, priority: 0.95 },
     { route: "/research", changeFrequency: "weekly" as const, priority: 0.9 },
     { route: "/insights", changeFrequency: "weekly" as const, priority: 0.9 },
     { route: "/about", changeFrequency: "monthly" as const, priority: 0.8 },
